@@ -1,12 +1,14 @@
 // REAL DATABASE API - Complete MySQL Integration
 // No more localStorage - Only Database Operations
 
+import { config } from './config';
+
 // Create fetch-based API (no axios dependency issues)
 class DatabaseAPI {
   private baseURL: string;
 
   constructor() {
-    this.baseURL = 'http://localhost:3002/Pms/backend/public/api';
+    this.baseURL = config.apiBaseUrl;
   }
 
   private async request(endpoint: string, options: RequestInit = {}) {

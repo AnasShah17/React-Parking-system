@@ -2,8 +2,11 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { Provider } from 'react-redux';
+import { store } from '@/store';
 import { AuthProvider, useAuth } from "@/contexts/AuthContext_RealDatabase";
 import { ParkingProvider } from "@/contexts/ParkingContext_RealDatabase";
+import { SocketProvider } from "@/components/providers/SocketProvider";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { UserLayout } from "@/components/layouts/UserLayout";
 import { AdminLayout } from "@/components/layouts/AdminLayout";
@@ -32,22 +35,24 @@ const RootRedirect = () => {
 };
 
 const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Sonner position="top-right" richColors />
-      <BrowserRouter>
-        <AuthProvider>
-          <ParkingProvider>
-            <Routes>
-              <Route path="/" element={<RootRedirect />} />
-              <Route path="/login" element={<Login />} />
-              <Route path="/register" element={<Register />} />
-              <Route path="/verify-otp" element={<OTPVerification />} />
+  <Provider store={store}>
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <Sonner position="top-right" richColors />
+        <BrowserRouter>
+          <AuthProvider>
+            <ParkingProvider>
+              <SocketProvider>
+                <Routes>
+                  <Route path="/" element={<RootRedirect />} />
+                  <Route path="/login" element={<Login />} />
+                  <Route path="/register" element={<Register />} />
+                  <Route path="/verify-otp" element={<OTPVerification />} />
 
-              {/* User routes */}
-              <Route path="/user" element={<ProtectedRoute requiredRole="user"><UserLayout /></ProtectedRoute>}>
-                <Route path="dashboard" element={<UserDashboard />} />
-                <Route path="area/:areaId" element={<AreaDetail />} />
+                  {/* User routes */}
+                  <Route path="/user" element={<ProtectedRoute requiredRole="user"><UserLayout /></ProtectedRoute>}>
+                    <Route path="dashboard" element={<UserDashboard />} />
+                    <Route path="area/:areaId" element={<AreaDetail />} />
                 <Route path="bookings" element={<MyBookings />} />
                 <Route path="feedback" element={<UserFeedback />} />
                 <Route path="notifications" element={<UserNotifications />} />
@@ -65,11 +70,13 @@ const App = () => (
 
               <Route path="*" element={<NotFound />} />
             </Routes>
-          </ParkingProvider>
-        </AuthProvider>
-      </BrowserRouter>
-    </TooltipProvider>
-  </QueryClientProvider>
+          </SocketProvider>
+        </ParkingProvider>
+      </AuthProvider>
+    </BrowserRouter>
+  </TooltipProvider>
+</QueryClientProvider>
+</Provider>
 );
 
 export default App;
